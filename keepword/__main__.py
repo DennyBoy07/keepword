@@ -886,6 +886,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    # Windows consoles default to cp1252, which cannot print the
+    # arrows/dashes Keepword uses (→, —). Switch stdout/stderr to
+    # UTF-8 so the demo and every other command print cleanly there.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     args = build_parser().parse_args(argv)
     try:
         return args.fn(args)
