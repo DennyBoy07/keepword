@@ -312,6 +312,27 @@ def test_demo_end_to_end(tmp_path):
     assert result["counters"]["surfaced"] == 10
 
 
+def test_demo_cli_prints_on_windows_cp1252_console(tmp_path, monkeypatch):
+    """Regression: a Windows console defaults to cp1252, which cannot
+    encode the arrows/dashes the demo prints ('→', '—'). main() must
+    switch stdout to UTF-8 so `python -m keepword demo` does not crash
+    there (CI failed on this exact error)."""
+    import io
+    import sys
+    from keepword.__main__ import main
+    monkeypatch.chdir(tmp_path)
+    buf = io.BytesIO()
+    cp1252_out = io.TextIOWrapper(buf, encoding="cp1252")
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = cp1252_out
+    try:
+        assert main(["demo"]) == 0
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+        cp1252_out.flush()
+    assert "→" in buf.getvalue().decode("utf-8")
+
+
 # ---------------------------------------------------------------- MCP
 def _mcp(tmp_path):
     store = _brief_store(tmp_path)
