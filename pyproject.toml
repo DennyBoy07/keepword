@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keepword"
+version = "0.5.0"
+description = "Keepword — the free AI manager for your work. A clean-room clone of Bond: email, Slack and meeting notes become one self-updating prioritized to-do list."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Live microphone capture only: pip install 'keepword[mic]'
+mic = ["sounddevice"]
+
+[project.scripts]
+keepword = "keepword.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["keepword*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

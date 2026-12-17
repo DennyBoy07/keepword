@@ -1,0 +1,14 @@
+# Keepword configuration (optional). Copy to keepword.toml next to the
+# store, or set the same values as environment variables.
+# No secrets go in this file — keys come from the environment only.
+
+[model]
+# provider: "mock" (default, offline) | "ollama" | "api-key"
+provider = "mock"
+# ollama_model = "qwen2.5:3b-instruct"
+# ollama_host = "http://localhost:11434"
+# api_base = "https://api.openai.com/v1"
+# api_model = "gpt-4o-mini"
+
+[store]
+# path = "~/.keepword/store.json"
