@@ -522,20 +522,26 @@ def test_nudge_fires_only_for_urgent(tmp_path):
 
 
 def test_real_notifiers_fail_gracefully_without_raising():
+    import sys
     from keepword.notify import (ConsoleNotifier, LinuxNotifier,
                                  MacNotifier, WindowsToastNotifier,
                                  get_notifier)
-    # On this Linux box PowerShell/osascript are absent: must report
-    # failure, never raise.
-    assert WindowsToastNotifier().notify("T", "B")["ok"] is False
-    assert MacNotifier().notify("T", "B")["ok"] is False
+    # Each real notifier must report success/failure, never raise.
+    # Whether it succeeds depends on the platform: on Windows
+    # PowerShell is present, so the toast notifier works; on this
+    # Linux box PowerShell/osascript are absent, so they report failure.
+    win = WindowsToastNotifier()
+    assert win.notify("T", "B")["ok"] is (True if win.available() else False)
+    mac = MacNotifier()
+    assert mac.notify("T", "B")["ok"] is (True if mac.available() else False)
     # notify-send may or may not exist here; either way it must not raise.
     result = LinuxNotifier().notify("T", "B")
     assert isinstance(result.get("ok"), bool)
     assert ConsoleNotifier().notify("T", "B")["ok"] is True
     assert get_notifier("mock").name == "mock"
     assert get_notifier("console").name == "console"
-    assert get_notifier("auto").name in ("linux-notify-send", "console")
+    assert get_notifier("auto").name in ("windows-toast", "mac-notification",
+                                         "linux-notify-send", "console")
     with pytest.raises(ValueError):
         get_notifier("smoke-signals")
 
